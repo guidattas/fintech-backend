@@ -250,6 +250,51 @@ model PixOutIntent {
   @@index([status])
 }
 
+model TedOutIntent {
+  id              String   @id @default(uuid())
+  establishmentId String
+
+  // destinatário
+  firstName         String
+  lastName          String
+  document          String
+  phoneNumber       String
+  email             String
+
+  // dados bancários
+  bankCode          String
+  routingNumber     String
+  routingCheckDigit String?
+  accountNumber     String
+  accountCheckDigit String
+  accountType       String   // CHECKING | SAVINGS
+
+  // transferência
+  amount          Float    // em reais
+  expectedAt      String?  // "YYYYMMDD"
+  description     String?
+
+  // controle
+  status          String   @default("PENDING")
+  // PENDING | EXECUTED | FAILED | EXPIRED
+
+  pinAttempts     Int      @default(0)
+  pinBlockedUntil DateTime?
+  expiresAt       DateTime
+
+  // resultado Paytime
+  paytimeId       String?
+  paytimeStatus   String?
+  paytimeResponse Json?
+  executedAt      DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([establishmentId])
+  @@index([status])
+}
+
 model Document {
   id              String          @id @default(uuid())
   establishmentId String

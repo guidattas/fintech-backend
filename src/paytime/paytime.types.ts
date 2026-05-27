@@ -282,6 +282,52 @@ export type PaytimePixOutConfirmResponse = {
   [key: string]: unknown
 }
 
+// TED OUT
+// POST /v1/marketplace/banking/transfers/ted
+export type PaytimeTedOutRequest = {
+  first_name: string
+  last_name: string
+  document: string   // CPF ou CNPJ
+  phone_number: string
+  email: string
+  bank_account: {
+    bank_code: string
+    routing_number: string
+    routing_check_digit?: string
+    account_number: string
+    account_check_digit: string
+    type: 'CHECKING' | 'SAVINGS'
+    main?: boolean
+  }
+  recipient: {
+    amount: number   // centavos
+    expected_at?: string // "YYYYMMDD"
+  }
+}
+
+export type PaytimeTedOutResponse = {
+  _id?: string
+  type?: string
+  status?: string
+  amount?: number
+  original_amount?: number
+  establishment_id?: string
+  gateway_key?: string
+  gateway_authorization?: string
+  expected_at?: string
+  recipient?: Record<string, unknown>
+  payer?: Record<string, unknown>
+  history?: Array<{ status: string; created_at: string; _id: string }>
+  method?: string
+  end_to_end?: string
+  description?: string
+  reprocessed?: boolean
+  created_at?: string
+  updated_at?: string
+  fees?: number
+  [key: string]: unknown
+}
+
 export type PaytimeWebhookPayload = {
   event?: string
   type?: string

@@ -21,6 +21,8 @@ import {
   PaytimePixOutInitResponse,
   PaytimePixOutConfirmRequest,
   PaytimePixOutConfirmResponse,
+  PaytimeTedOutRequest,
+  PaytimeTedOutResponse,
   PaytimePixChargeRequest,
 
   PaytimePixChargeResponse,
@@ -559,6 +561,48 @@ export class PaytimeAdapter {
         throw new BadRequestException(
           (error.response?.data as any)?.message ??
             'Não foi possível confirmar o pagamento PIX.',
+        )
+      }
+      throw new ServiceUnavailableException('Serviço Paytime indisponível.')
+    }
+  }
+
+  /**
+   * TED OUT
+   * Cria e efetiva transferência bancária via TED. Operação irreversível.
+   * POST /v1/marketplace/banking/transfers/ted
+   */
+  async tedOut(
+    establishmentId: string | number,
+    payload: PaytimeTedOutRequest,
+  ): Promise<PaytimeTedOutResponse> {
+    const path =
+      process.env.PAYTIME_TED_OUT_PATH ??
+      '/v1/marketplace/banking/transfers/ted'
+
+    const bearerToken = this.getConfiguredBearerToken()
+    const authHeaders = this.getAuthHeaders(
+      bearerToken ?? (await this.getAccessToken()),
+    )
+    authHeaders.establishment_id = String(establishmentId)
+
+    try {
+      const { data } = await this.http.post<PaytimeTedOutResponse>(
+        path,
+        payload,
+        { headers: authHeaders },
+      )
+      return data
+    } catch (error) {
+      if (axios.isAxiosError(error)) {
+        this.logger.error('Erro na TED OUT Paytime', {
+          status: error.response?.status,
+          path,
+          response: error.response?.data,
+        })
+        throw new BadRequestException(
+          (error.response?.data as any)?.message ??
+            'Não foi possível realizar a transferência TED.',
         )
       }
       throw new ServiceUnavailableException('Serviço Paytime indisponível.')

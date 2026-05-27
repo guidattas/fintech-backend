@@ -20,6 +20,8 @@ import {
   PaytimePixOutInitResponse,
   PaytimePixOutConfirmRequest,
   PaytimePixOutConfirmResponse,
+  PaytimeTedOutRequest,
+  PaytimeTedOutResponse,
   PaytimeListEstablishmentsParams,
   PaytimeListEstablishmentsResponse,
   PaytimeListTransactionsParams,
@@ -139,6 +141,13 @@ export class PaytimeService {
     payload: PaytimePixOutConfirmRequest,
   ): Promise<PaytimePixOutConfirmResponse> {
     return this.paytimeAdapter.pixOutConfirm(establishmentId, payload)
+  }
+
+  async tedOut(
+    establishmentId: string | number,
+    payload: PaytimeTedOutRequest,
+  ): Promise<PaytimeTedOutResponse> {
+    return this.paytimeAdapter.tedOut(establishmentId, payload)
   }
 
   verifyWebhookSignature(rawBody: string, signature?: string): boolean {
