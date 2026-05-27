@@ -1,0 +1,230 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(uuid())
+
+  name         String
+  email        String   @unique
+  password     String
+
+  cpf          String?
+  phone        String?
+
+  refreshToken String?
+
+  wallet       Wallet?
+
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Transaction {
+  id          String   @id @default(uuid())
+
+  type        String
+  category    String?
+  amount      Float
+  status      String
+
+  referenceId String?
+  description String?
+
+  walletId    String
+  wallet      Wallet   @relation(fields: [walletId], references: [id])
+
+  createdAt   DateTime @default(now())
+}
+
+model PixCharge {
+  id          String   @id @default(uuid())
+
+  amount      Float
+  status      String   @default("PENDING")
+  qrCode      String
+
+  provider           String   @default("fake")
+  externalId         String?  @unique
+  externalReference  String?  @unique
+  metadata           Json?
+
+  walletId    String
+  wallet      Wallet   @relation(fields: [walletId], references: [id])
+
+  createdAt   DateTime @default(now())
+  paidAt      DateTime?
+}
+
+model Wallet {
+  id           String   @id @default(uuid())
+
+  balance      Float    @default(0)
+
+  userId       String   @unique
+  user         User     @relation(fields: [userId], references: [id])
+
+  transactions Transaction[]
+  pixCharges   PixCharge[]
+
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model AuditLog {
+  id        String   @id @default(uuid())
+
+  action    String
+  payload   Json
+
+  userId    String?
+  ip        String?
+
+  createdAt DateTime @default(now())
+}
+
+enum EstablishmentStatus {
+  ENABLED
+  DISABLED
+}
+
+model Establishment {
+  id             String               @id @default(uuid())
+  brandName      String
+  companyName    String
+  cnpj           String               @unique
+  email          String
+  phone          String
+  activationCode String               @unique
+  companyType    String
+  accountType    String
+  monthlyRevenue Float
+  mcc            String
+  status         EstablishmentStatus @default(ENABLED)
+
+  paytimeId         Int?      @unique
+  paytimeRisk       String?
+  paytimeStatus     String?
+  paytimeCategory   String?
+  paytimeSyncedAt   DateTime?
+
+  address       Address?
+  responsible   Responsible?
+  banking       Banking?
+  salesPlan     SalesPlan?
+  limits        Limit[]
+  permissions   Permission[]
+  documents     Document[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Address {
+  id              String          @id @default(uuid())
+  establishmentId String          @unique
+  establishment   Establishment  @relation(fields: [establishmentId], references: [id])
+
+  street     String
+  number     String
+  complement String?
+  neighborhood String
+  city       String
+  state      String
+  zipCode    String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Responsible {
+  id              String          @id @default(uuid())
+  establishmentId String          @unique
+  establishment   Establishment  @relation(fields: [establishmentId], references: [id])
+
+  name      String
+  cpf       String
+  email     String     @unique
+  phone     String
+  birthDate DateTime
+  password  String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Banking {
+  id              String          @id @default(uuid())
+  establishmentId String          @unique
+  establishment   Establishment  @relation(fields: [establishmentId], references: [id])
+
+  institution String
+  bankCode    String
+  branch      String
+  account     String
+  accountType String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model SalesPlan {
+  id              String          @id @default(uuid())
+  establishmentId String          @unique
+  establishment   Establishment  @relation(fields: [establishmentId], references: [id])
+
+  planName        String
+  apiTrigger3ds   Float
+  apiRequired3ds  Float
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Limit {
+  id              String          @id @default(uuid())
+  establishmentId String
+  establishment   Establishment  @relation(fields: [establishmentId], references: [id])
+
+  key   String
+  value Float
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Permission {
+  id              String          @id @default(uuid())
+  establishmentId String
+  establishment   Establishment  @relation(fields: [establishmentId], references: [id])
+
+  name    String
+  enabled Boolean @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Document {
+  id              String          @id @default(uuid())
+  establishmentId String
+  establishment   Establishment  @relation(fields: [establishmentId], references: [id])
+
+  type String
+  name String
+  url  String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
