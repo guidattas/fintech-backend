@@ -56,6 +56,7 @@ export class PixOutService {
       data: {
         establishmentId,
         paytimeId: paytimeResponse._id ?? null,
+        initId: paytimeResponse.init_id ?? null, // usado no CONFIRM
         pixKey: dto.key ?? dto.hash_code ?? '',
         pixKeyType: dto.type,
         description: dto.description ?? paytimeResponse.description ?? null,
@@ -72,6 +73,7 @@ export class PixOutService {
       {
         intentId: intent.id,
         paytimeId: paytimeResponse._id,
+        initId: paytimeResponse.init_id,
         pixKey: dto.key ?? dto.hash_code,
         pixKeyType: dto.type,
         recipientName: paytimeResponse.recipient?.first_name,
@@ -87,6 +89,7 @@ export class PixOutService {
     return {
       intentId: intent.id,
       paytimeId: paytimeResponse._id,
+      initId: paytimeResponse.init_id,
       status: intent.status,
       expiresAt: intent.expiresAt,
       pixKey: dto.key ?? dto.hash_code,
@@ -215,9 +218,20 @@ export class PixOutService {
       throw new NotFoundException('Estabelecimento sem integração Paytime')
     }
 
+    if (!intent.initId) {
+      throw new BadRequestException('init_id não encontrado. Inicie a transferência novamente.')
+    }
+
+    // CONFIRM body: type + key + amount (centavos) + init_id
     const paytimeResponse = await this.paytime.pixOutConfirm(
       establishment.paytimeId,
-      { transfer_id: intent.paytimeId },
+      {
+        type: intent.pixKeyType,
+        key: intent.pixKeyType !== 'HASH' ? intent.pixKey : undefined,
+        hash_code: intent.pixKeyType === 'HASH' ? intent.pixKey : undefined,
+        amount: Math.round(dto.amount * 100), // reais → centavos
+        init_id: intent.initId,
+      },
     )
 
     // 7. Atualizar intenção como confirmada

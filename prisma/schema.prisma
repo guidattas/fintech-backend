@@ -220,7 +220,8 @@ model PixOutIntent {
   id              String   @id @default(uuid())
 
   establishmentId String
-  paytimeId       String?  // ID retornado pelo INIT da Paytime
+  paytimeId       String?  // _id do documento retornado pelo INIT
+  initId          String?  // init_id retornado pelo INIT (usado no CONFIRM)
 
   amount          Float?   // definido no CONFIRM
   pixKey          String

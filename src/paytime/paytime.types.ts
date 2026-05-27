@@ -263,9 +263,14 @@ export type PaytimePixOutInitResponse = {
   [key: string]: unknown
 }
 
-// PIX OUT — CONFIRM (endpoint a ser fornecido pela documentação Paytime)
+// PIX OUT — CONFIRM
+// POST /v1/marketplace/banking/transfers/pix-confirm
 export type PaytimePixOutConfirmRequest = {
-  [key: string]: unknown
+  type: string        // mesmo type do INIT
+  key?: string        // chave PIX (obrigatória quando type != HASH)
+  hash_code?: string  // código copia e cola (obrigatório quando type == HASH)
+  amount: number      // valor em centavos
+  init_id: string     // init_id retornado pelo INIT
 }
 
 export type PaytimePixOutConfirmResponse = {
