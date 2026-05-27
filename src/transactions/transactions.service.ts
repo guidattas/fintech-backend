@@ -6,6 +6,8 @@ import {
 } from '@nestjs/common'
 import { PrismaService } from 'src/prisma/prisma.service'
 import { PaytimeService } from 'src/paytime/paytime.service'
+import { PaytimeAdapter } from 'src/paytime/paytime.adapter'
+import type { PaytimeSimulateRequest } from 'src/paytime/paytime.types'
 
 const PAID_STATUSES = new Set([
   'PAID',
@@ -22,6 +24,7 @@ export class TransactionsService {
     private prisma: PrismaService,
     @Inject(forwardRef(() => PaytimeService))
     private paytime: PaytimeService,
+    private paytimeAdapter: PaytimeAdapter,
   ) {}
 
   /**
@@ -112,5 +115,27 @@ export class TransactionsService {
         createdAt: 'desc',
       },
     })
+  }
+
+  /**
+   * Simula taxas e valores líquidos de uma transação via Paytime.
+   * Retorna crédito parcelado, débito e PIX.
+   */
+  async simulate(
+    establishmentId: string,
+    dto: PaytimeSimulateRequest,
+  ) {
+    const establishment = await this.prisma.establishment.findUnique({
+      where: { id: establishmentId },
+    })
+
+    if (!establishment) {
+      throw new NotFoundException('Estabelecimento não encontrado')
+    }
+
+    return this.paytimeAdapter.simulateTransaction(
+      establishment.paytimeId,
+      dto,
+    )
   }
 }

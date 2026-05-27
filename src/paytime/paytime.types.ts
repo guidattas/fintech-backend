@@ -328,6 +328,31 @@ export type PaytimeTedOutResponse = {
   [key: string]: unknown
 }
 
+// Transaction Simulate
+// POST /v1/marketplace/transactions/simulate
+export type PaytimeSimulateRequest = {
+  amount: number              // centavos
+  flag_id: 1 | 2 | 3 | 4 | 5 | 6 | 8  // 1=MASTERCARD, 2=VISA, 3=ELO, 4=AMEX, 5=HIPER, 6=OTHERS, 8=BACEN(PIX)
+  gateway_id?: 1 | 2 | 4     // 1=ZOOP, 2=PAGSEGURO, 4=SUBPAYTIME
+  modality: 'ONLINE' | 'PHYSICAL' | 'TAP_PHONE'
+  interest: 'CLIENT' | 'ESTABLISHMENT'
+  antifraud_type?: 'THREEDS' | 'IDPAY'
+}
+
+export type PaytimeSimulateInstallment = {
+  total: number       // centavos que o estabelecimento recebe
+  installment: number // centavos por parcela
+}
+
+export type PaytimeSimulateResponse = {
+  amount: number
+  simulation: {
+    credit: Record<string, PaytimeSimulateInstallment>  // "1x", "2x", ...
+    debit?: number
+    pix?: number
+  }
+}
+
 export type PaytimeWebhookPayload = {
   event?: string
   type?: string

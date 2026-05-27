@@ -10,6 +10,6 @@ import { PaytimeAdapter } from './paytime.adapter'
   imports: [PrismaModule, forwardRef(() => WalletModule), AuditModule],
   controllers: [PaytimeController],
   providers: [PaytimeAdapter, PaytimeService],
-  exports: [PaytimeService],
+  exports: [PaytimeService, PaytimeAdapter],
 })
 export class PaytimeModule {}

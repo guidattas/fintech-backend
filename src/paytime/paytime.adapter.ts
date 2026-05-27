@@ -23,6 +23,8 @@ import {
   PaytimePixOutConfirmResponse,
   PaytimeTedOutRequest,
   PaytimeTedOutResponse,
+  PaytimeSimulateRequest,
+  PaytimeSimulateResponse,
   PaytimePixChargeRequest,
 
   PaytimePixChargeResponse,
@@ -665,6 +667,45 @@ export class PaytimeAdapter {
       throw new ServiceUnavailableException(
         'Não foi possível listar as transferências Paytime. Verifique credenciais e establishment_id.',
       )
+    }
+  }
+
+  /**
+   * Simulação de valores de transação
+   * POST /v1/marketplace/transactions/simulate
+   * Retorna taxas e valores líquidos para crédito (parcelas), débito e PIX.
+   */
+  async simulateTransaction(
+    establishmentId: string | number,
+    payload: PaytimeSimulateRequest,
+  ): Promise<PaytimeSimulateResponse> {
+    const path = '/v1/marketplace/transactions/simulate'
+    const bearerToken = this.getConfiguredBearerToken()
+    const authHeaders = this.getAuthHeaders(
+      bearerToken ?? (await this.getAccessToken()),
+    )
+    authHeaders.establishment_id = String(establishmentId)
+
+    try {
+      const { data } = await this.http.post<PaytimeSimulateResponse>(
+        path,
+        payload,
+        { headers: authHeaders },
+      )
+      return data
+    } catch (error) {
+      if (axios.isAxiosError(error)) {
+        this.logger.error('Erro na simulação de transação Paytime', {
+          status: error.response?.status,
+          path,
+          response: error.response?.data,
+        })
+        throw new BadRequestException(
+          (error.response?.data as any)?.message ??
+            'Não foi possível simular a transação.',
+        )
+      }
+      throw new ServiceUnavailableException('Serviço Paytime indisponível.')
     }
   }
 
