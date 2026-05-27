@@ -1,5 +1,7 @@
 import {
   BadRequestException,
+  forwardRef,
+  Inject,
   Injectable,
   Logger,
   NotFoundException,
@@ -10,6 +12,10 @@ import { AuditService } from 'src/audit/audit.service'
 import { PaytimeAdapter } from './paytime.adapter'
 import {
   PaytimeEstablishment,
+  PaytimeExtractParams,
+  PaytimeExtractResponse,
+  PaytimeTransfersParams,
+  PaytimeTransfersResponse,
   PaytimeListEstablishmentsParams,
   PaytimeListEstablishmentsResponse,
   PaytimeListTransactionsParams,
@@ -45,6 +51,7 @@ export class PaytimeService {
 
   constructor(
     private prisma: PrismaService,
+    @Inject(forwardRef(() => WalletService))
     private walletService: WalletService,
     private audit: AuditService,
     private paytimeAdapter: PaytimeAdapter,
@@ -96,6 +103,24 @@ export class PaytimeService {
 
   async loginUser(email: string, password: string): Promise<{ token: string; user: any }> {
     return this.paytimeAdapter.loginUser(email, password)
+  }
+
+  async getEstablishmentBalance(establishmentId: string | number) {
+    return this.paytimeAdapter.getEstablishmentBalance(establishmentId)
+  }
+
+  async getEstablishmentExtract(
+    establishmentId: string | number,
+    params: PaytimeExtractParams = {},
+  ): Promise<PaytimeExtractResponse> {
+    return this.paytimeAdapter.getEstablishmentExtract(establishmentId, params)
+  }
+
+  async getEstablishmentTransfers(
+    establishmentId: string | number,
+    params: PaytimeTransfersParams = {},
+  ): Promise<PaytimeTransfersResponse> {
+    return this.paytimeAdapter.getEstablishmentTransfers(establishmentId, params)
   }
 
   verifyWebhookSignature(rawBody: string, signature?: string): boolean {

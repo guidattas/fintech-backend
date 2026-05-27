@@ -203,7 +203,17 @@ export class EstablishmentsRepository {
   }
 
   async remove(id: string) {
-    return this.prisma.establishment.delete({ where: { id } })
+    return this.prisma.$transaction(async (tx) => {
+      await tx.address.deleteMany({ where: { establishmentId: id } })
+      await tx.responsible.deleteMany({ where: { establishmentId: id } })
+      await tx.banking.deleteMany({ where: { establishmentId: id } })
+      await tx.salesPlan.deleteMany({ where: { establishmentId: id } })
+      await tx.limit.deleteMany({ where: { establishmentId: id } })
+      await tx.permission.deleteMany({ where: { establishmentId: id } })
+      await tx.document.deleteMany({ where: { establishmentId: id } })
+
+      return tx.establishment.delete({ where: { id } })
+    })
   }
 
   async count() {

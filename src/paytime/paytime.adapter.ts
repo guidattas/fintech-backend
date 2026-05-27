@@ -7,11 +7,16 @@ import {
 import axios, { AxiosInstance } from 'axios'
 import { createHmac, timingSafeEqual } from 'crypto'
 import {
+  PaytimeBalanceResponse,
   PaytimeEstablishment,
   PaytimeListEstablishmentsParams,
   PaytimeListEstablishmentsResponse,
   PaytimeListTransactionsParams,
   PaytimeListTransactionsResponse,
+  PaytimeExtractParams,
+  PaytimeExtractResponse,
+  PaytimeTransfersParams,
+  PaytimeTransfersResponse,
   PaytimePixChargeRequest,
   PaytimePixChargeResponse,
   PaytimeTokenResponse,
@@ -374,6 +379,158 @@ export class PaytimeAdapter {
 
     this.logger.error('Erro ao autenticar usuário Paytime - nenhum endpoint disponível', lastError)
     throw new BadRequestException('Email ou senha inválidos')
+  }
+
+  async getEstablishmentBalance(
+    establishmentId: string | number,
+  ): Promise<PaytimeBalanceResponse> {
+    const path =
+      process.env.PAYTIME_BALANCE_PATH ??
+      '/v1/marketplace/establishments/balance'
+    const bearerToken = this.getConfiguredBearerToken()
+    const authHeaders = this.getAuthHeaders(
+      bearerToken ?? (await this.getAccessToken()),
+    )
+    authHeaders.establishment_id = String(establishmentId)
+
+    try {
+      const { data } = await this.http.get<PaytimeBalanceResponse>(path, {
+        headers: authHeaders,
+      })
+      return data
+    } catch (error) {
+      if (axios.isAxiosError(error)) {
+        this.logger.error('Erro ao consultar saldo Paytime', {
+          status: error.response?.status,
+          path,
+          response: error.response?.data,
+        })
+      } else {
+        this.logger.error('Erro ao consultar saldo Paytime', error)
+      }
+
+      throw new ServiceUnavailableException(
+        'Não foi possível consultar o saldo Paytime. Verifique credenciais e establishment_id.',
+      )
+    }
+  }
+
+  async getEstablishmentExtract(
+    establishmentId: string | number,
+    params: PaytimeExtractParams = {},
+  ): Promise<PaytimeExtractResponse> {
+    const path =
+      process.env.PAYTIME_EXTRACT_PATH ??
+      '/v1/marketplace/establishments/extract'
+    const bearerToken = this.getConfiguredBearerToken()
+    const authHeaders = this.getAuthHeaders(
+      bearerToken ?? (await this.getAccessToken()),
+    )
+    authHeaders.establishment_id = String(establishmentId)
+
+    const requestParams: Record<string, unknown> = {}
+    if (params.filters) {
+      requestParams.filters =
+        typeof params.filters === 'string'
+          ? params.filters
+          : JSON.stringify(params.filters)
+    }
+    if (params.search) {
+      requestParams.search = params.search
+    }
+    if (params.perPage !== undefined) {
+      requestParams.perPage = params.perPage
+    }
+    if (params.page !== undefined) {
+      requestParams.page = params.page
+    }
+    if (params.sorters) {
+      requestParams.sorters =
+        typeof params.sorters === 'string'
+          ? params.sorters
+          : JSON.stringify(params.sorters)
+    }
+
+    try {
+      const { data } = await this.http.get<PaytimeExtractResponse>(path, {
+        headers: authHeaders,
+        params: requestParams,
+      })
+      return data
+    } catch (error) {
+      if (axios.isAxiosError(error)) {
+        this.logger.error('Erro ao consultar extrato Paytime', {
+          status: error.response?.status,
+          path,
+          response: error.response?.data,
+        })
+      } else {
+        this.logger.error('Erro ao consultar extrato Paytime', error)
+      }
+
+      throw new ServiceUnavailableException(
+        'Não foi possível consultar o extrato Paytime. Verifique credenciais e establishment_id.',
+      )
+    }
+  }
+
+  async getEstablishmentTransfers(
+    establishmentId: string | number,
+    params: PaytimeTransfersParams = {},
+  ): Promise<PaytimeTransfersResponse> {
+    const path =
+      process.env.PAYTIME_TRANSFERS_PATH ??
+      '/v1/marketplace/establishments/transfers'
+    const bearerToken = this.getConfiguredBearerToken()
+    const authHeaders = this.getAuthHeaders(
+      bearerToken ?? (await this.getAccessToken()),
+    )
+    authHeaders.establishment_id = String(establishmentId)
+
+    const requestParams: Record<string, unknown> = {}
+    if (params.filters) {
+      requestParams.filters =
+        typeof params.filters === 'string'
+          ? params.filters
+          : JSON.stringify(params.filters)
+    }
+    if (params.search) {
+      requestParams.search = params.search
+    }
+    if (params.perPage !== undefined) {
+      requestParams.perPage = params.perPage
+    }
+    if (params.page !== undefined) {
+      requestParams.page = params.page
+    }
+    if (params.sorters) {
+      requestParams.sorters =
+        typeof params.sorters === 'string'
+          ? params.sorters
+          : JSON.stringify(params.sorters)
+    }
+
+    try {
+      const { data } = await this.http.get<PaytimeTransfersResponse>(path, {
+        headers: authHeaders,
+        params: requestParams,
+      })
+      return data
+    } catch (error) {
+      if (axios.isAxiosError(error)) {
+        this.logger.error('Erro ao listar transferências Paytime', {
+          status: error.response?.status,
+          path,
+          response: error.response?.data,
+        })
+      } else {
+        this.logger.error('Erro ao listar transferências Paytime', error)
+      }
+
+      throw new ServiceUnavailableException(
+        'Não foi possível listar as transferências Paytime. Verifique credenciais e establishment_id.',
+      )
+    }
   }
 
   verifyWebhookSignature(rawBody: string, signature?: string): boolean {

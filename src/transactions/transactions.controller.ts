@@ -15,6 +15,11 @@ export class TransactionsController {
   @Get()
   @ApiOperation({ summary: 'Extrato de transações da carteira' })
   list(@CurrentUser() user: AuthUser) {
+    if (user.type === 'representative' && user.establishmentId) {
+      return this.transactionsService.listEstablishmentTransactions(
+        user.establishmentId,
+      )
+    }
     return this.transactionsService.listByUserId(user.id)
   }
 }

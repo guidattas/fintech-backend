@@ -6,12 +6,15 @@ import { PrismaService } from 'src/prisma/prisma.service'
 export type JwtPayload = {
   sub: string
   email: string
+  type?: string
 }
 
 export type AuthUser = {
   id: string
   email: string
   name: string
+  type?: 'representative'
+  establishmentId?: string
 }
 
 @Injectable()
@@ -25,6 +28,25 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
   }
 
   async validate(payload: JwtPayload): Promise<AuthUser> {
+    // Representante de estabelecimento (sincronizado da Paytime)
+    if (payload.type === 'representative') {
+      const responsible = await this.prisma.responsible.findUnique({
+        where: { id: payload.sub },
+      })
+
+      if (!responsible) {
+        throw new UnauthorizedException()
+      }
+
+      return {
+        id: responsible.id,
+        email: responsible.email,
+        name: responsible.name,
+        type: 'representative',
+        establishmentId: responsible.establishmentId,
+      }
+    }
+
     const user = await this.prisma.user.findUnique({
       where: { id: payload.sub },
     })

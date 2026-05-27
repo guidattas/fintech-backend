@@ -113,6 +113,112 @@ export type PaytimeListEstablishmentsResponse = {
   data: Array<PaytimeEstablishment>
 }
 
+export type PaytimeBalanceResponse = {
+  total_balance: number
+  blocked_balance: number
+  balance: number
+}
+
+export type PaytimeExtractAdditionalInfo = {
+  old_balance?: number
+  current_balance?: number
+  [key: string]: unknown
+}
+
+export type PaytimeExtractEntry = {
+  id?: string | number
+  type?: string // FEES, PIX, TED, BILLET, P2P
+  modality?: string // IN, OUT
+  created_at?: string
+  description?: string
+  gateway_key?: string
+  amount?: number // centavos, negativo para OUT
+  status?: string
+  additionalInformation?: PaytimeExtractAdditionalInfo
+  [key: string]: unknown
+}
+
+export type PaytimeExtractResponse = {
+  total: number
+  perPage: number
+  page: number
+  lastPage: number
+  data: Array<PaytimeExtractEntry>
+}
+
+export type PaytimeExtractParams = {
+  filters?: string | Record<string, unknown>
+  search?: string
+  perPage?: number | string
+  page?: number | string
+  sorters?: string | Record<string, unknown>
+}
+
+export type PaytimeTransferParty = {
+  account_number?: string
+  account_check_digit?: string
+  establishment?: {
+    id?: number
+    first_name?: string
+    last_name?: string | null
+    document?: string
+  }
+  marketplace?: {
+    id?: number
+    first_name?: string
+    last_name?: string | null
+    document?: string
+  }
+  representative?: {
+    id?: number
+    first_name?: string
+    last_name?: string | null
+    document?: string
+  }
+  type?: string
+}
+
+export type PaytimeTransferEntry = {
+  _id?: string
+  type?: string // TED, P2P, PIX, WITHDRAW
+  status?: string // CREATED, PENDING, PAID, FAILED, REFUNDED, CANCELED, PROCESSING
+  amount?: number // centavos
+  original_amount?: number
+  establishment_id?: string
+  gateway_key?: string
+  gateway_authorization?: string
+  expected_at?: string
+  recipient?: PaytimeTransferParty
+  payer?: PaytimeTransferParty
+  history?: Array<Record<string, unknown>>
+  method?: string // IN ou OUT
+  pixKey?: string
+  end_to_end?: string
+  description?: string | null
+  reprocessed?: boolean
+  created_at?: string
+  updated_at?: string
+  fees?: number
+  user?: Record<string, unknown>
+  [key: string]: unknown
+}
+
+export type PaytimeTransfersResponse = {
+  total: number
+  perPage: number
+  page: number
+  lastPage: number
+  data: Array<PaytimeTransferEntry>
+}
+
+export type PaytimeTransfersParams = {
+  filters?: string | Record<string, unknown>
+  search?: string
+  perPage?: number | string
+  page?: number | string
+  sorters?: string | Array<Record<string, unknown>>
+}
+
 export type PaytimeWebhookPayload = {
   event?: string
   type?: string
