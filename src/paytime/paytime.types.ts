@@ -219,6 +219,64 @@ export type PaytimeTransfersParams = {
   sorters?: string | Array<Record<string, unknown>>
 }
 
+// PIX OUT — INIT
+// POST /v1/marketplace/banking/transfers/pix-init
+export type PaytimePixOutInitRequest = {
+  type: 'HASH' | 'CPF' | 'CNPJ' | 'EMAIL' | 'PHONE' | 'RANDOM' | string
+  key?: string        // obrigatório quando type != HASH
+  hash_code?: string  // obrigatório quando type == HASH
+}
+
+export type PaytimePixOutRecipient = {
+  first_name?: string
+  document?: string
+  bank_ispb?: string
+  bank_name?: string
+  routing_number?: string
+  account_number?: string
+  account_type?: string
+  pix_key?: string
+  pix_key_type?: string
+  type?: string
+  [key: string]: unknown
+}
+
+export type PaytimePixOutInitResponse = {
+  _id?: string
+  type?: string
+  status?: string
+  establishment_id?: string
+  init_type?: string
+  pixKey?: string
+  recipient?: PaytimePixOutRecipient
+  payer?: Record<string, unknown>
+  method?: string
+  description?: string
+  init_id?: string
+  end_to_end?: string
+  expected_at?: string
+  fees_details?: unknown[]
+  gateway_authorization?: string
+  reprocessed?: boolean
+  created_at?: string
+  updated_at?: string
+  [key: string]: unknown
+}
+
+// PIX OUT — CONFIRM (endpoint a ser fornecido pela documentação Paytime)
+export type PaytimePixOutConfirmRequest = {
+  [key: string]: unknown
+}
+
+export type PaytimePixOutConfirmResponse = {
+  _id?: string
+  id?: string
+  status?: string
+  amount?: number
+  created_at?: string
+  [key: string]: unknown
+}
+
 export type PaytimeWebhookPayload = {
   event?: string
   type?: string

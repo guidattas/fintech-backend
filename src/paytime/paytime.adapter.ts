@@ -17,7 +17,12 @@ import {
   PaytimeExtractResponse,
   PaytimeTransfersParams,
   PaytimeTransfersResponse,
+  PaytimePixOutInitRequest,
+  PaytimePixOutInitResponse,
+  PaytimePixOutConfirmRequest,
+  PaytimePixOutConfirmResponse,
   PaytimePixChargeRequest,
+
   PaytimePixChargeResponse,
   PaytimeTokenResponse,
   PaytimeTransaction,
@@ -471,6 +476,92 @@ export class PaytimeAdapter {
       throw new ServiceUnavailableException(
         'Não foi possível consultar o extrato Paytime. Verifique credenciais e establishment_id.',
       )
+    }
+  }
+
+  /**
+   * PIX OUT — INIT
+   * Valida chave PIX, identifica recebedor e cria transferência pendente.
+   * Nenhum valor é debitado nesta etapa.
+   * POST /v1/marketplace/banking/transfers/pix-init
+   */
+  async pixOutInit(
+    establishmentId: string | number,
+    payload: PaytimePixOutInitRequest,
+  ): Promise<PaytimePixOutInitResponse> {
+    const path =
+      process.env.PAYTIME_PIX_OUT_INIT_PATH ??
+      '/v1/marketplace/banking/transfers/pix-init'
+
+    const bearerToken = this.getConfiguredBearerToken()
+    const authHeaders = this.getAuthHeaders(
+      bearerToken ?? (await this.getAccessToken()),
+    )
+    authHeaders.establishment_id = String(establishmentId)
+
+    try {
+      const { data } = await this.http.post<PaytimePixOutInitResponse>(
+        path,
+        payload,
+        { headers: authHeaders },
+      )
+      return data
+    } catch (error) {
+      if (axios.isAxiosError(error)) {
+        this.logger.error('Erro no INIT PIX OUT Paytime', {
+          status: error.response?.status,
+          path,
+          response: error.response?.data,
+        })
+        throw new BadRequestException(
+          (error.response?.data as any)?.message ??
+            'Não foi possível iniciar o pagamento PIX. Verifique a chave informada.',
+        )
+      }
+      throw new ServiceUnavailableException('Serviço Paytime indisponível.')
+    }
+  }
+
+  /**
+   * PIX OUT — CONFIRM
+   * Efetiva o débito após validação do PIN pelo parceiro.
+   * Esta etapa é irreversível.
+   * Endpoint configurável via PAYTIME_PIX_OUT_CONFIRM_PATH
+   */
+  async pixOutConfirm(
+    establishmentId: string | number,
+    payload: PaytimePixOutConfirmRequest,
+  ): Promise<PaytimePixOutConfirmResponse> {
+    const path =
+      process.env.PAYTIME_PIX_OUT_CONFIRM_PATH ??
+      '/v1/marketplace/banking/transfers/pix-confirm'
+
+    const bearerToken = this.getConfiguredBearerToken()
+    const authHeaders = this.getAuthHeaders(
+      bearerToken ?? (await this.getAccessToken()),
+    )
+    authHeaders.establishment_id = String(establishmentId)
+
+    try {
+      const { data } = await this.http.post<PaytimePixOutConfirmResponse>(
+        path,
+        payload,
+        { headers: authHeaders },
+      )
+      return data
+    } catch (error) {
+      if (axios.isAxiosError(error)) {
+        this.logger.error('Erro no CONFIRM PIX OUT Paytime', {
+          status: error.response?.status,
+          path,
+          response: error.response?.data,
+        })
+        throw new BadRequestException(
+          (error.response?.data as any)?.message ??
+            'Não foi possível confirmar o pagamento PIX.',
+        )
+      }
+      throw new ServiceUnavailableException('Serviço Paytime indisponível.')
     }
   }
 

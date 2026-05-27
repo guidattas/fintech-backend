@@ -216,6 +216,39 @@ model Permission {
   updatedAt DateTime @updatedAt
 }
 
+model PixOutIntent {
+  id              String   @id @default(uuid())
+
+  establishmentId String
+  paytimeId       String?  // ID retornado pelo INIT da Paytime
+
+  amount          Float?   // definido no CONFIRM
+  pixKey          String
+  pixKeyType      String   // CPF, CNPJ, EMAIL, PHONE, EVP, RANDOM, HASH
+  description     String?
+
+  // dados do recebedor retornados pelo INIT
+  recipientName   String?
+  recipientDocument String?
+  recipientBank   String?
+
+  status          String   @default("PENDING")
+  // PENDING | CONFIRMED | FAILED | EXPIRED | CANCELLED
+
+  pinAttempts     Int      @default(0)
+  pinBlockedUntil DateTime?
+
+  expiresAt       DateTime // TTL: 5 min após criação
+  confirmedAt     DateTime?
+  paytimeResponse Json?    // resposta raw do CONFIRM
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([establishmentId])
+  @@index([status])
+}
+
 model Document {
   id              String          @id @default(uuid())
   establishmentId String

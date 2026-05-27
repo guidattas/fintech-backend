@@ -7,6 +7,7 @@ import { AuditModule } from './audit/audit.module'
 import { AuthModule } from './auth/auth.module'
 import { PaytimeModule } from './paytime/paytime.module'
 import { PixModule } from './pix/pix.module'
+import { PixOutModule } from './pix-out/pix-out.module'
 import { PrismaModule } from './prisma/prisma.module'
 import { RealtimeModule } from './realtime/realtime.module'
 import { TransactionsModule } from './transactions/transactions.module'
@@ -28,6 +29,7 @@ import { EstablishmentsModule } from './establishments/establishments.module'
     AuthModule,
     UsersModule,
     PixModule,
+    PixOutModule,
     PaytimeModule,
     WebhookModule,
     PrismaModule,
