@@ -3,6 +3,7 @@ import { ApiBody, ApiOperation, ApiTags } from '@nestjs/swagger'
 import { Request } from 'express'
 import { AuthService } from './auth.service'
 import { LoginDto } from './dto/login.dto'
+import { LoginRepresentativeDto } from './dto/login-representative.dto'
 import { RegisterDto } from './dto/register.dto'
 
 @ApiTags('auth')
@@ -25,18 +26,16 @@ export class AuthController {
   }
 
   @Post('login-representante')
-  @ApiOperation({ summary: 'Login do representante do estabelecimento' })
-  @ApiBody({ type: LoginDto })
-  async loginRepresentative(@Body() body: LoginDto, @Req() req: Request) {
-    return this.authService.loginRepresentative(body, req.ip)
-  }
-
-  @Post('sync-paytime')
   @ApiOperation({
-    summary: 'Sincronizar dados da Paytime (endpoint temporário - sem autenticação)',
-    description: 'Busca estabelecimentos da Paytime e sincroniza no banco local'
+    summary: 'Login do representante via Paytime API (sem senha)',
+    description:
+      'Autentica pelo email vinculado a um estabelecimento na Paytime. Sem senha local — a validação é feita via API.',
   })
-  async syncPaytime() {
-    return this.authService.syncPaytimeData()
+  @ApiBody({ type: LoginRepresentativeDto })
+  async loginRepresentative(
+    @Body() body: LoginRepresentativeDto,
+    @Req() req: Request,
+  ) {
+    return this.authService.loginRepresentative(body, req.ip)
   }
 }
