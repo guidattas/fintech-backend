@@ -8,12 +8,15 @@ import {
   Patch,
   Post,
   Query,
+  UseGuards,
 } from '@nestjs/common'
 import {
+  ApiBearerAuth,
   ApiOperation,
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger'
+import { JwtAuthGuard } from 'src/auth/guards/jwt-auth.guard'
 import { EstablishmentsService } from './establishments.service'
 import { CreateEstablishmentDto } from './dto/create-establishment.dto'
 import { GetEstablishmentsQueryDto } from './dto/query-establishment.dto'
@@ -21,7 +24,9 @@ import { UpdateEstablishmentDto } from './dto/update-establishment.dto'
 import { EstablishmentEntity } from './entities/establishment.entity'
 
 @ApiTags('establishments')
+@ApiBearerAuth()
 @Controller('establishments')
+@UseGuards(JwtAuthGuard)
 export class EstablishmentsController {
   constructor(private service: EstablishmentsService) {}
 
