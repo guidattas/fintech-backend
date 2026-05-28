@@ -113,6 +113,10 @@ model Establishment {
   mcc            String
   status         EstablishmentStatus @default(ENABLED)
 
+  // Credenciadora (acquirer) à qual o estabelecimento está atrelado
+  credenciadoraNome String?
+  credenciadoraCnpj String?
+
   paytimeId       Int?      @unique
   paytimeRisk     String?
   paytimeStatus   String?

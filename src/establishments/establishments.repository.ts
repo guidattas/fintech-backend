@@ -246,6 +246,8 @@ export class EstablishmentsRepository {
       monthlyRevenue: payload.monthlyRevenue,
       mcc: payload.mcc,
       status: payload.status,
+      credenciadoraNome: payload.credenciadoraNome,
+      credenciadoraCnpj: payload.credenciadoraCnpj,
       paytimeId: payload.paytimeId,
       paytimeRisk: payload.paytimeRisk,
       paytimeStatus: payload.paytimeStatus,

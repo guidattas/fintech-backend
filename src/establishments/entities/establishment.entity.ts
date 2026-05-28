@@ -153,6 +153,12 @@ export class EstablishmentEntity {
   @ApiProperty()
   status: string
 
+  @ApiPropertyOptional()
+  credenciadoraNome?: string
+
+  @ApiPropertyOptional()
+  credenciadoraCnpj?: string
+
   @ApiProperty({ type: EstablishmentAddressEntity })
   address: EstablishmentAddressEntity
 

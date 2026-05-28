@@ -1,10 +1,22 @@
 import { PaytimeEstablishment } from 'src/paytime/paytime.types'
 
+/**
+ * Credenciadora (acquirer) dona da integração Paytime.
+ * Todos os estabelecimentos listados pelas chaves de integração
+ * pertencem a esta credenciadora.
+ */
+export const CREDENCIADORA = {
+  nome: process.env.CREDENCIADORA_NOME ?? 'DATTAS INTERNET LTDA',
+  cnpj: (process.env.CREDENCIADORA_CNPJ ?? '28266347000108').replace(/\D/g, ''),
+}
+
 export type MappedEstablishment = {
   paytimeId: number
   brandName: string
   companyName: string
   cnpj: string
+  credenciadoraNome: string
+  credenciadoraCnpj: string
   email: string
   phone: string
   activationCode: string
@@ -131,6 +143,8 @@ export function mapPaytimeEstablishment(
     brandName: brand,
     companyName: company || brand,
     cnpj,
+    credenciadoraNome: CREDENCIADORA.nome,
+    credenciadoraCnpj: CREDENCIADORA.cnpj,
     email: (payload.email ?? '').trim(),
     phone: digitsOnly(payload.phone_number),
     activationCode: payload.code ?? `PAYTIME-${payload.id}`,
