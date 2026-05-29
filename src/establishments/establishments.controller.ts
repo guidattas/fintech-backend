@@ -1,6 +1,5 @@
 import {
   Body,
-  BadRequestException,
   Controller,
   Delete,
   Get,
@@ -77,12 +76,7 @@ export class EstablishmentsController {
       'Busca todos os estabelecimentos no marketplace Paytime e faz upsert local. Idempotente: identifica pelo paytimeId ou CNPJ.',
   })
   @ApiResponse({ status: 201, description: 'Resumo da importação' })
-  async importFromPaytime(@Query('secret') secret?: string) {
-    // Permitir sem autenticação se passar secret válido, ou com JWT válido
-    if (secret !== 'sync-paytime-2026') {
-      // Se não tem secret válido, precisa de autenticação
-      throw new BadRequestException('Secret inválido ou use autenticação JWT')
-    }
+  async importFromPaytime() {
     return this.service.importFromPaytime()
   }
 }

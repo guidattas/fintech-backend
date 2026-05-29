@@ -309,6 +309,40 @@ export class PaytimeAdapter {
     }
   }
 
+  async getEstablishment(
+    establishmentId: string | number,
+  ): Promise<PaytimeEstablishment> {
+    const basePath =
+      process.env.PAYTIME_ESTABLISHMENTS_PATH ?? '/v1/marketplace/establishments'
+    const path = `${basePath}/${establishmentId}`
+    const bearerToken = this.getConfiguredBearerToken()
+    const authHeaders = this.getAuthHeaders(
+      bearerToken ?? (await this.getAccessToken()),
+    )
+
+    try {
+      const { data } = await this.http.get<PaytimeEstablishment>(path, {
+        headers: authHeaders,
+      })
+
+      return data
+    } catch (error) {
+      if (axios.isAxiosError(error)) {
+        this.logger.error('Erro ao buscar estabelecimento Paytime', {
+          status: error.response?.status,
+          path,
+          response: error.response?.data,
+        })
+      } else {
+        this.logger.error('Erro ao buscar estabelecimento Paytime', error)
+      }
+
+      throw new ServiceUnavailableException(
+        'Não foi possível buscar o estabelecimento Paytime. Verifique credenciais e endpoint.',
+      )
+    }
+  }
+
   async listAllEstablishments(
     params: PaytimeListEstablishmentsParams = {},
   ): Promise<Array<PaytimeEstablishment>> {

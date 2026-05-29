@@ -101,6 +101,12 @@ export class PaytimeService {
     return this.paytimeAdapter.listEstablishments(params)
   }
 
+  async getEstablishment(
+    establishmentId: string | number,
+  ): Promise<PaytimeEstablishment> {
+    return this.paytimeAdapter.getEstablishment(establishmentId)
+  }
+
   async listAllEstablishments(
     params: PaytimeListEstablishmentsParams = {},
   ): Promise<Array<PaytimeEstablishment>> {

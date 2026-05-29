@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Query, UseGuards } from '@nestjs/common'
+import { Controller, Get, Param, Post, Query, UseGuards } from '@nestjs/common'
 import { ApiBearerAuth, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger'
 import { JwtAuthGuard } from 'src/auth/guards/jwt-auth.guard'
 import { CurrentUser } from 'src/auth/decorators/current-user.decorator'
@@ -93,6 +93,14 @@ export class PaytimeController {
   })
   establishments(@Query() query: any) {
     return this.paytime.listEstablishments(query)
+  }
+
+  @Get('establishments/:id')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth('access-token')
+  @ApiOperation({ summary: 'Buscar um estabelecimento Paytime por ID' })
+  establishment(@Param('id') id: string) {
+    return this.paytime.getEstablishment(id)
   }
 
   @Post('sync')
