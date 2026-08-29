@@ -16,6 +16,7 @@ import { UsersModule } from './users/users.module'
 import { WalletModule } from './wallet/wallet.module'
 import { WebhookModule } from './webhook/webhook.module'
 import { EstablishmentsModule } from './establishments/establishments.module'
+import { DevicesModule } from './devices/devices.module'
 
 @Module({
   imports: [
@@ -39,6 +40,7 @@ import { EstablishmentsModule } from './establishments/establishments.module'
     TransactionsModule,
     RealtimeModule,
     EstablishmentsModule,
+    DevicesModule,
   ],
   controllers: [AppController],
   providers: [

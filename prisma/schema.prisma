@@ -311,3 +311,14 @@ model Document {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
+
+model Device {
+  id            String   @id @default(uuid())
+  responsibleId String
+  token         String   @unique
+  platform      String
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([responsibleId])
+}
